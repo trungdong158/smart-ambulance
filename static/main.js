@@ -374,14 +374,8 @@ async function refresh() {
 async function boot() {
   initMap();
   await refresh();
-  const proto = location.protocol === "https:" ? "wss" : "ws";
-  let ws;
-  function connect() {
-    ws = new WebSocket(`${proto}://${location.host}/ws`);
-    ws.onmessage = () => refresh();
-    ws.onclose = () => setTimeout(connect, 2500);
-    ws.onerror = () => ws.close();
-  }
-  connect();
+  setInterval(() => {
+    if (!document.hidden) refresh();
+  }, 5000);
 }
 boot();

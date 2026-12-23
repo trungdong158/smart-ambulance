@@ -48,7 +48,7 @@ Không đưa mật khẩu mặc định lên máy chủ công khai. Cơ chế m�
 - `GET /api/cases/{id}`: xem yêu cầu và lịch sử.
 - `POST /api/cases/{id}/dispatch`: phân công, yêu cầu vai trò điều phối.
 - `POST /api/cases/{id}/status`: cập nhật trạng thái, yêu cầu vai trò tài xế.
-- `WS /ws`: cập nhật trạng thái cho giao diện đang mở.
+- Giao diện kiểm tra trạng thái định kỳ để tương thích với môi trường serverless.
 
 ## 5. Bản đồ và thuật toán
 
@@ -71,3 +71,16 @@ Mặc định ứng dụng thử tải mạng đường OpenStreetMap quanh khu 
 - `app/world.py`: dữ liệu xe và cơ sở y tế mẫu.
 - `static/index.html`: giao diện web.
 - `data/`: cơ sở dữ liệu và bộ nhớ đệm đồ thị được tạo khi chạy.
+
+## 8. Deploy Vercel (bản demo)
+
+Vercel tự nhận diện FastAPI qua `vercel.json` và `requirements.txt`. Import repository lên Vercel, giữ **Root Directory** ở thư mục chứa `vercel.json`, rồi deploy. Kiểm tra `/api/health` và mở URL gốc để dùng giao diện.
+
+Trong Project Settings → Environment Variables, bắt buộc cấu hình:
+
+- `SMART_AMBULANCE_ADMIN_PASSWORD`
+- `SMART_AMBULANCE_DRIVER_PASSWORD`
+
+Sau khi thêm biến, tạo deployment mới. Không dùng mật khẩu demo mặc định trên website công khai.
+
+**Giới hạn quan trọng:** Bản này chỉ phù hợp trình diễn trên Vercel. SQLite được chuyển sang `/tmp` vì filesystem triển khai không bền vững; dữ liệu có thể mất khi function khởi động lại và các instance serverless không chia sẻ trạng thái xe/giường. Giao diện dùng polling thay WebSocket. Muốn vận hành nhiều người dùng ổn định cần chuyển dữ liệu ca, xe và cơ sở sang PostgreSQL/dịch vụ lưu trữ dùng chung và cập nhật nghiệp vụ để mọi trạng thái được đọc/ghi trong cơ sở dữ liệu đó. Không dùng bản demo Vercel để điều phối cấp cứu thật.

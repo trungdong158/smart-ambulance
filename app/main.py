@@ -15,10 +15,21 @@ from .world import make_world
 
 
 BASE = Path(__file__).resolve().parent.parent
-DB_PATH = Path(os.getenv("SMART_AMBULANCE_DB", BASE / "data" / "smart_ambulance.db"))
+if os.getenv("SMART_AMBULANCE_DB"):
+    DB_PATH = Path(os.environ["SMART_AMBULANCE_DB"])
+elif os.getenv("VERCEL"):
+    DB_PATH = Path("/tmp/smart_ambulance.db")
+else:
+    DB_PATH = BASE / "data" / "smart_ambulance.db"
 DEMO_MODE = os.getenv("SMART_AMBULANCE_DEMO", "1") == "1"
-ADMIN_PASSWORD = os.getenv("SMART_AMBULANCE_ADMIN_PASSWORD", "demo-admin-123")
-DRIVER_PASSWORD = os.getenv("SMART_AMBULANCE_DRIVER_PASSWORD", "demo-driver-123")
+ADMIN_PASSWORD = os.getenv(
+    "SMART_AMBULANCE_ADMIN_PASSWORD",
+    "" if os.getenv("VERCEL") else "demo-admin-123",
+)
+DRIVER_PASSWORD = os.getenv(
+    "SMART_AMBULANCE_DRIVER_PASSWORD",
+    "" if os.getenv("VERCEL") else "demo-driver-123",
+)
 
 graph = load(cache=str(BASE / "data" / "graph.pkl"))
 ambulances, hospitals = make_world(graph)
@@ -61,6 +72,8 @@ class Status(BaseModel):
 
 def require_staff(role, supplied_role, supplied_password):
     expected = ADMIN_PASSWORD if role == "dispatcher" else DRIVER_PASSWORD
+    if not expected:
+        raise HTTPException(503, "Chua cau hinh mat khau nhan vien tren deployment.")
     if supplied_role != role or not hmac.compare_digest(supplied_password or "", expected):
         raise HTTPException(401, "Thong tin dang nhap nhan vien khong chinh xac.")
 
@@ -115,6 +128,8 @@ def state():
 @app.post("/api/staff/login")
 def staff_login(body: StaffLogin):
     expected = ADMIN_PASSWORD if body.role == "dispatcher" else DRIVER_PASSWORD if body.role == "driver" else None
+    if body.role in ("dispatcher", "driver") and not expected:
+        raise HTTPException(503, "Chua cau hinh mat khau nhan vien tren deployment.")
     if expected is None or not hmac.compare_digest(body.password or "", expected):
         raise HTTPException(401, "Mat khau hoac vai tro khong chinh xac.")
     return {"ok": True, "role": body.role}
