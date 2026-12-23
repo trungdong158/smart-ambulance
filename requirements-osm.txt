@@ -1,0 +1,2 @@
+# Tùy chọn: cài thêm để tải mạng đường OpenStreetMap thật khi có Internet.
+osmnx>=1.9,<3

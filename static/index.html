@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#b91c1c" />
+    <title>Smart Ambulance | Hỗ trợ khẩn cấp</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <link rel="stylesheet" href="main.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">SMART <span>AMBULANCE</span></div>
+      <small>Hỗ trợ tiếp cận dịch vụ cấp cứu</small>
+    </header>
+    <main class="layout">
+      <section class="visual">
+        <div>
+          <span class="pill">✚ &nbsp; HỖ TRỢ KHẨN CẤP</span>
+          <h1>Trợ giúp đang trên đường đến.</h1>
+          <p>
+            Gửi thông tin và vị trí để tạo yêu cầu hỗ trợ. Nếu đang trong tình
+            huống khẩn cấp, hãy gọi trực tiếp tổng đài 115.
+          </p>
+        </div>
+        <div class="ambulance-art" aria-hidden="true">🚑</div>
+        <div class="visual-foot">
+          Smart Ambulance là dự án hỗ trợ quy trình; không thay thế dịch vụ cấp
+          cứu 115.
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Yêu cầu hỗ trợ</h2>
+        <p class="sub muted">
+          Không cần tạo tài khoản. Vui lòng mô tả ngắn gọn để nhân viên tiếp
+          nhận xem xét.
+        </p>
+        <nav class="modebar">
+          <button id="citizenTab" class="active" onclick="showMode('citizen')">
+            Người cần hỗ trợ</button
+          ><button id="adminTab" onclick="showMode('admin')">
+            Điều phối demo</button
+          ><button id="driverTab" onclick="showMode('driver')">
+            Tài xế demo
+          </button>
+        </nav>
+        <div id="citizen">
+          <div class="callout">
+            <b>Quan trọng:</b> Trang web này chưa kết nối tổng đài 115 và chưa
+            gửi yêu cầu đến đơn vị cấp cứu thật.
+            <a href="tel:115">Gọi 115 ngay</a> nếu cần cấp cứu thực tế.
+          </div>
+          <div class="section">
+            <label>Vị trí cần hỗ trợ</label>
+            <div class="locbox">
+              <div class="locicon">📍</div>
+              <div class="grow">
+                <strong id="locTitle">Chưa xác định vị trí</strong
+                ><small id="locText"
+                  >Cho phép trình duyệt truy cập vị trí hoặc chọn trên bản
+                  đồ.</small
+                >
+              </div>
+              <button class="mini" onclick="getLocation()">Lấy GPS</button>
+            </div>
+            <div id="map"></div>
+            <p class="maphelp">
+              Bạn cũng có thể chạm vào bản đồ để ghim vị trí chính xác.
+            </p>
+          </div>
+          <div class="section">
+            <label for="description">Tình trạng cần hỗ trợ *</label
+            ><textarea
+              id="description"
+              class="field"
+              maxlength="2000"
+              placeholder="Ví dụ: Có người bị tai nạn tại..., hiện người đó còn tỉnh táo..."
+            ></textarea>
+          </div>
+          <div class="center">
+            <button class="sos" id="sendBtn" onclick="submitCase()">SOS</button>
+            <div class="fine">
+              Nhấn SOS để tạo yêu cầu trên bản demo. Không phải cuộc gọi 115.
+            </div>
+          </div>
+          <div id="submitResult"></div>
+          <div id="trackBox" class="result hidden"></div>
+        </div>
+        <div id="admin" class="hidden">
+          <div class="callout">
+            <b>Chế độ trình diễn:</b> Khu vực điều phối yêu cầu mật khẩu demo.
+            Xe và cơ sở là dữ liệu mẫu; chưa kết nối đơn vị vận hành thực tế.
+          </div>
+          <div class="section">
+            <label>Bản đồ tình huống</label>
+            <div id="adminMap" style="height: 260px; border-radius: 13px"></div>
+          </div>
+          <div class="adminlist" id="caseList"></div>
+        </div>
+        <div id="driver" class="hidden">
+          <div class="callout">
+            Khu vực tài xế dùng mật khẩu demo. Đây chưa phải tài khoản nhân viên
+            thật và chưa có GPS xe thật.
+          </div>
+          <div class="section">
+            <label>Chọn xe trình diễn</label
+            ><select
+              id="driverSelect"
+              class="field"
+              onchange="renderDriver()"
+            ></select>
+          </div>
+          <div id="driverInfo" class="casecard">Chưa có nhiệm vụ.</div>
+        </div>
+      </section>
+    </main>
+    <footer class="foot">
+      Bản tái cấu trúc thử nghiệm · Bản đồ © OpenStreetMap contributors · Dữ
+      liệu phương tiện/cơ sở hiện là dữ liệu mẫu.
+    </footer>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>
