@@ -91,7 +91,7 @@ def snapshot():
     return service.snapshot(
         CENTER,
         "demo" if DEMO_MODE else "configured",
-        "Xe va co so y te hien la du lieu trinh dien; chua ket noi tong dai 115.",
+        "Danh mục cơ sở y tế dùng địa chỉ thực tại TP.HCM. Xe, giường, định vị và điều phối vẫn là dữ liệu mô phỏng; chưa kết nối tổng đài 115.",
     )
 
 

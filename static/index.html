@@ -80,7 +80,7 @@
           <div class="center">
             <button class="sos" id="sendBtn" onclick="submitCase()">SOS</button>
             <div class="fine">
-              Nhấn SOS để tạo yêu cầu trên bản demo. Không phải cuộc gọi 115.
+              Nhấn SOS để tạo yêu cầu mô phỏng. Không phải cuộc gọi 115.
             </div>
           </div>
           <div id="submitResult"></div>
@@ -98,15 +98,15 @@
               class="field"
               type="password"
               autocomplete="current-password"
-              placeholder="Mật khẩu điều phối demo"
+              placeholder="Mật khẩu điều phối"
             />
             <button class="primary" type="submit">Vào điều phối</button>
             <small class="muted"></small>
           </form>
           <div id="adminWorkspace" class="hidden">
             <div class="callout">
-              <b>Chế độ trình diễn:</b> Khu vực điều phối yêu cầu mật khẩu demo.
-              Xe và cơ sở là dữ liệu mẫu; chưa kết nối đơn vị vận hành thực tế.
+              <b>Chế độ mô phỏng:</b> Khu vực điều phối dùng danh mục cơ sở thực,
+              nhưng xe, giường và trạng thái nhiệm vụ chưa kết nối hệ thống vận hành.
             </div>
             <div class="section">
               <label>Bản đồ tình huống</label>
@@ -137,11 +137,11 @@
           </form>
           <div id="driverWorkspace" class="hidden">
             <div class="callout">
-              Khu vực tài xế dùng mật khẩu demo. Đây chưa phải tài khoản nhân
-              viên thật và chưa có GPS xe thật.
+              Khu vực tài xế dùng tài khoản mô phỏng. Đây chưa phải tài khoản nhân
+              viên thật; GPS và vị trí xe chưa được kết nối.
             </div>
             <div class="section">
-              <label>Chọn xe trình diễn</label
+              <label>Chọn xe mô phỏng</label
               ><select
                 id="driverSelect"
                 class="field"
@@ -155,7 +155,7 @@
     </main>
     <footer class="foot">
       Bản tái cấu trúc thử nghiệm · Bản đồ © OpenStreetMap contributors · Dữ
-      liệu phương tiện/cơ sở hiện là dữ liệu mẫu.
+      liệu phương tiện và giường bệnh là mô phỏng; danh mục cơ sở y tế là dữ liệu tham chiếu.
     </footer>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="main.js?v=5"></script>

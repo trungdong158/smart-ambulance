@@ -130,7 +130,7 @@ async function submitCase() {
   }
   if (
     !confirm(
-      "Tạo yêu cầu trên bản demo? Việc này KHÔNG gọi 115 và KHÔNG gửi xe cứu thương thật.",
+      "Tạo yêu cầu mô phỏng? Việc này KHÔNG gọi 115 và KHÔNG gửi xe cứu thương thật.",
     )
   )
     return;
@@ -140,7 +140,7 @@ async function submitCase() {
     caseId = c.id;
     $("trackBox").classList.remove("hidden");
     $("trackBox").innerHTML =
-      `<h3>Đã tạo yêu cầu #${c.id}</h3><p>Yêu cầu đã được lưu trên bản demo ở trạng thái <b>Chờ tiếp nhận</b>.</p><p class="fine">Mã yêu cầu: SA-${String(c.id).padStart(6, "0")}</p><button class="secondary" onclick="loadTrack(${c.id})">Cập nhật trạng thái</button>`;
+      `<h3>Đã tạo yêu cầu #${c.id}</h3><p>Yêu cầu đã được lưu ở trạng thái <b>Chờ tiếp nhận</b>.</p><p class="fine">Mã yêu cầu: SA-${String(c.id).padStart(6, "0")}</p><button class="secondary" onclick="loadTrack(${c.id})">Cập nhật trạng thái</button>`;
     $("description").value = "";
     await refresh();
   } catch (e) {
@@ -232,7 +232,7 @@ function renderAdmin() {
   if (adminLayer) {
     state.hosps.forEach((h) =>
       L.marker([h.lat, h.lon])
-        .bindPopup(h.name + " (mẫu)")
+        .bindPopup(h.name)
         .addTo(adminLayer),
     );
     state.cases.forEach((c) => {
@@ -266,7 +266,7 @@ function renderAdmin() {
                   )
                   .join(
                     "",
-                  )}</select><select class="field" id="hosp-${c.id}">${state.hosps.map((h) => `<option value="${h.id}">${h.name}</option>`                  ).join("")}</select><button class="primary" onclick="assignCase(${c.id})">Phân công (demo)</button><button class="secondary" onclick="smartAssignCase(${c.id})">Tự động đề xuất</button></div>`
+                  )}</select><select class="field" id="hosp-${c.id}">${state.hosps.map((h) => `<option value="${h.id}">${h.name}</option>`                                    ).join("")}</select><button class="primary" onclick="assignCase(${c.id})">Phân công</button><button class="secondary" onclick="smartAssignCase(${c.id})">Tự động đề xuất</button></div>`
               : ""
           }<small class="muted">${c.ambulance_id ? "Xe " + c.ambulance_id + " · ETA mô phỏng " + c.eta + " phút" : ""}</small></article>`,
       )
@@ -276,7 +276,7 @@ async function assignCase(id) {
   const a = $("amb-" + id)?.value,
     h = $("hosp-" + id)?.value;
   if (!a) {
-    alert("Không có xe demo đang rảnh.");
+    alert("Không có xe mô phỏng đang rảnh.");
     return;
   }
   try {
@@ -327,7 +327,7 @@ function renderDriver() {
       `<b>${a.id}</b> · ${a.home}<p>Yêu cầu #${c.id}: ${labels[c.stage]}</p><p>${escapeHtml(c.description)}</p>${actions}`;
   } else
     $("driverInfo").innerHTML =
-      `<b>${a.id}</b> · ${a.home}<p class="muted">Xe đang rảnh trong dữ liệu trình diễn.</p>`;
+      `<b>${a.id}</b> · ${a.home}<p class="muted">Xe đang rảnh trong dữ liệu mô phỏng.</p>`;
 }
 async function changeStatus(id, stage) {
   try {

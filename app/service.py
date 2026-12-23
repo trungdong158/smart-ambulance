@@ -57,7 +57,7 @@ class AmbulanceService:
                     "id": hospital["id"],
                     "name": hospital["name"],
                     "specialties": hospital["sp"],
-                    "beds_demo": hospital["beds"],
+                    "available_slots": hospital["beds"],
                     "lat": self.graph.nodes[hospital["node"]][0],
                     "lon": self.graph.nodes[hospital["node"]][1],
                 }
@@ -89,7 +89,7 @@ class AmbulanceService:
             else:
                 free = [item for item in self.ambulances if item["status"] == "free"]
                 if not free:
-                    raise ConflictError("Khong con xe demo san sang")
+                    raise ConflictError("Khong con xe mo phong san sang")
                 choices = []
                 for item in free:
                     distances, _ = self.graph.dijkstra(item["node"], [patient_node])
@@ -101,7 +101,7 @@ class AmbulanceService:
                     raise NotFoundError("Khong tim thay co so")
                 hospital = self.hospitals[hospital_id]
                 if hospital["beds"] <= 0:
-                    raise ConflictError("Co so demo het giuong mau")
+                    raise ConflictError("Co so da het slot mo phong")
             else:
                 eligible = [
                     item for item in self.hospitals
@@ -109,7 +109,7 @@ class AmbulanceService:
                 ]
                 candidates = eligible or [item for item in self.hospitals if item["beds"] > 0]
                 if not candidates:
-                    raise ConflictError("Khong con co so demo voi giuong mau")
+                    raise ConflictError("Khong con co so voi slot mo phong")
 
                 choices = []
                 for item in candidates:
