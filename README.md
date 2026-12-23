@@ -1,4 +1,4 @@
-# SMART AMBULANCE – Bản bàn giao thử nghiệm 2.1.0
+# SMART AMBULANCE - Ban ban giao thu nghiem 3.0.0
 
 Ứng dụng web mẫu hỗ trợ tiếp nhận yêu cầu, theo dõi trạng thái và trình diễn quy trình điều phối. Đây là sản phẩm thử nghiệm học thuật, **không phải hệ thống cấp cứu đang vận hành**.
 

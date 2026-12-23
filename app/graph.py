@@ -12,7 +12,7 @@ def rush():
 class Graph:
     """Đồ thị đường có hướng. Thời gian đi = chiều dài / tốc độ x hệ số tắc đường x hệ số giờ cao điểm."""
     def __init__(s, nodes, edges):
-        s.nodes, s.adj, s.base, s.mult, s.rush, s.jams = nodes, {n: [] for n in nodes}, {}, {}, 1.0, []
+        s.nodes, s.adj, s.base, s.mult, s.rush, s.jams = nodes, {n: [] for n in nodes}, {}, {}, rush(), []
         for u, v, l, kmh in edges:
             t = l/(kmh/3.6); s.adj[u].append((v, t)); s.base[(u, v)] = t
     def w(s, u, v): return s.base[(u, v)]*s.mult.get((u, v), 1.0)*s.rush
@@ -67,13 +67,17 @@ def speed(m):
 
 def load(center=(10.7769, 106.7009), dist=4000, cache='data/graph.pkl'):
     """Lần đầu: tải mạng đường thật quanh trung tâm TP.HCM từ OpenStreetMap (cần internet). Lỗi thì dùng đồ thị mô phỏng."""
-    if os.path.exists(cache): return pickle.load(open(cache, 'rb'))
+    if os.path.exists(cache):
+        g=pickle.load(open(cache,'rb'))
+        if not hasattr(g,'source'): g.source='cached_graph'
+        g.rush=rush()
+        return g
     try:
         import osmnx as ox
         G = ox.truncate.largest_component(ox.graph_from_point(center, dist=dist, network_type='drive'), strongly=True)
         nodes = {n: (d['y'], d['x']) for n, d in G.nodes(data=True)}
         edges = [(u, v, d['length'], speed(d.get('maxspeed'))) for u, v, d in G.edges(data=True)]
         g = Graph(nodes, edges); g.source = 'openstreetmap'; os.makedirs(os.path.dirname(cache), exist_ok=True); pickle.dump(g, open(cache, 'wb'))
-        print('Đã tải OSM:', len(nodes), 'nút'); return g
+        print('Loaded OSM:', len(nodes), 'nodes'); return g
     except Exception as e:
-        print('Không tải được OSM, dùng đồ thị mô phỏng:', repr(e)[:80]); g = Graph(*synthetic(center)); g.source = 'synthetic_demo'; return g
+        print('OSM unavailable, using synthetic demo graph:', repr(e)[:80]); g = Graph(*synthetic(center)); g.source = 'synthetic_demo'; return g

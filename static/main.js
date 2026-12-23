@@ -7,7 +7,8 @@ let state = null,
   marker = null,
   adminLayer = null,
   activeMode = "citizen",
-  staffPassword = null;
+  staffPassword = null,
+  staffUnlocked = { dispatcher: false, driver: false };
 const labels = {
   pending: "Chờ tiếp nhận",
   assigned: "Đã phân công",
@@ -19,25 +20,52 @@ const labels = {
   cancelled: "Đã hủy",
 };
 async function api(url, opts = {}) {
-  const r = await fetch(url, {
-    ...opts,
-    headers: {
-      "Content-Type": "application/json",
-      ...(opts.headers || {}),
-    },
-  });
+  let r;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    r = await fetch(url, {
+      ...opts,
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        ...(opts.headers || {}),
+      },
+    });
+  } catch (e) {
+    if (e?.name === "AbortError")
+      throw Error("Máy chủ phản hồi quá lâu. Hãy thử lại.");
+    throw Error("Không thể kết nối máy chủ. Hãy kiểm tra máy chủ đang chạy.");
+  } finally {
+    clearTimeout(timeout);
+  }
   let d;
   try {
     d = await r.json();
   } catch {
-    d = { detail: "Lỗi phản hồi máy chủ" };
+    d = null;
   }
-  if (!r.ok) throw Error(d.detail || "Có lỗi xảy ra");
+  if (!r.ok) {
+    if (typeof d?.detail === "string") throw Error(d.detail);
+    if (Array.isArray(d?.detail))
+      throw Error(
+        d.detail
+          .map((item) => item.msg || item.message)
+          .filter(Boolean)
+          .join("; ") || "Dữ liệu gửi lên không hợp lệ.",
+      );
+    throw Error("Máy chủ không trả về phản hồi hợp lệ.");
+  }
+  if (!d) throw Error("Máy chủ không trả về dữ liệu hợp lệ.");
   return d;
 }
-function post(url, data, role = null) {
+function post(url, data, role = null, ambulanceId = null) {
   const headers = role
-    ? { "X-Staff-Role": role, "X-Staff-Password": staffPassword || "" }
+    ? {
+        "X-Staff-Role": role,
+        "X-Staff-Password": staffPassword || "",
+        ...(ambulanceId ? { "X-Ambulance-Id": ambulanceId } : {}),
+      }
     : {};
   return api(url, {
     method: "POST",
@@ -85,12 +113,19 @@ function getLocation() {
 }
 async function submitCase() {
   const desc = $("description").value.trim();
+  const submitResult = $("submitResult");
+  submitResult.className = "";
+  submitResult.innerHTML = "";
   if (desc.length < 3) {
-    alert("Vui lòng mô tả tình trạng cần hỗ trợ.");
+    submitResult.className = "inline-error";
+    submitResult.textContent =
+      "Vui lòng mô tả tình trạng cần hỗ trợ (ít nhất 3 ký tự).";
     return;
   }
   if (!chosen) {
-    alert("Hãy lấy GPS hoặc chọn vị trí trên bản đồ.");
+    submitResult.className = "inline-error";
+    submitResult.textContent =
+      "Hãy lấy GPS hoặc chạm vào bản đồ để chọn vị trí.";
     return;
   }
   if (
@@ -109,7 +144,8 @@ async function submitCase() {
     $("description").value = "";
     await refresh();
   } catch (e) {
-    alert(e.message);
+    submitResult.className = "inline-error";
+    submitResult.textContent = e.message;
   } finally {
     $("sendBtn").disabled = false;
   }
@@ -118,39 +154,47 @@ async function loadTrack(id) {
   try {
     const c = await api("/api/cases/" + id);
     $("trackBox").innerHTML =
-      `<h3>Yêu cầu #${c.id}</h3><b>${labels[c.stage] || c.stage}</b><p>${escapeHtml(c.description)}</p><p class="fine">Tạo lúc: ${new Date(c.created_at * 1000).toLocaleString("vi-VN")}</p>`;
+      `<h3>Yêu cầu #${c.id}</h3><b>${labels[c.stage] || c.stage}</b><p>${escapeHtml(c.description)}</p><p class="fine">Phân loại dự kiến: ${escapeHtml(c.type)} · mức ${c.severity}/3 · độ tin cậy ${(c.nlu_confidence * 100).toFixed(0)}%</p><p class="fine">Tạo lúc: ${new Date(c.created_at * 1000).toLocaleString("vi-VN")}</p>`;
+  } catch (e) {
+    alert(e.message);
+  }
+}
+async function loginStaff(event, role, mode) {
+  event.preventDefault();
+  const passwordId = mode === "admin" ? "adminPassword" : "driverPassword";
+  const loginId = mode === "admin" ? "adminLogin" : "driverLogin";
+  const workspaceId =
+    mode === "admin" ? "adminWorkspace" : "driverWorkspace";
+  const password = $(passwordId).value;
+  if (!password) {
+    alert("Vui lòng nhập mật khẩu.");
+    return;
+  }
+  try {
+    await api("/api/staff/login", {
+      method: "POST",
+      body: JSON.stringify({ role, password }),
+    });
+    staffPassword = password;
+    staffUnlocked[role] = true;
+    $(loginId).classList.add("hidden");
+    $(workspaceId).classList.remove("hidden");
+    if (mode === "admin") {
+      showMode("admin");
+    } else {
+      showMode("driver");
+    }
   } catch (e) {
     alert(e.message);
   }
 }
 async function showMode(m) {
-  if (m !== "citizen") {
-    const role = m === "admin" ? "dispatcher" : "driver";
-    const pw = prompt(
-      m === "admin"
-        ? "Nhập mật khẩu điều phối demo:"
-        : "Nhập mật khẩu tài xế demo:",
-    );
-    if (pw === null) {
-      m = "citizen";
-    } else {
-      try {
-        await api("/api/staff/login", {
-          method: "POST",
-          body: JSON.stringify({ role, password: pw }),
-        });
-        staffPassword = pw;
-        activeMode = m;
-      } catch (e) {
-        alert(e.message);
-        return;
-      }
-    }
-  } else {
+  if (m === "citizen") {
     staffPassword = null;
     activeMode = "citizen";
+  } else {
+    activeMode = m;
   }
-  activeMode = m;
   ["citizen", "admin", "driver"].forEach((x) =>
     $(x).classList.toggle("hidden", x !== m),
   );
@@ -158,6 +202,7 @@ async function showMode(m) {
     $(x).classList.toggle("active", ["citizen", "admin", "driver"][i] === m),
   );
   if (m === "admin") {
+    if (!staffUnlocked.dispatcher) return;
     if (!window.L) {
       $("adminMap").textContent = "Không tải được thư viện bản đồ.";
       renderAdmin();
@@ -176,7 +221,10 @@ async function showMode(m) {
     setTimeout(() => adminMap.invalidateSize(), 80);
     renderAdmin();
   }
-  if (m === "driver") renderDriver();
+  if (m === "driver") {
+    if (!staffUnlocked.driver) return;
+    renderDriver();
+  }
 }
 function renderAdmin() {
   if (!state) return;
@@ -208,7 +256,7 @@ function renderAdmin() {
     state.cases
       .map(
         (c) =>
-          `<article class="casecard"><div class="casehead"><b>Yêu cầu #${c.id}</b><span class="status">${labels[c.stage] || c.stage}</span></div><p>${escapeHtml(c.description)}</p><small class="muted">${c.lat.toFixed(4)}, ${c.lon.toFixed(4)}</small>${
+          `<article class="casecard"><div class="casehead"><b>Yêu cầu #${c.id}</b><span class="status">${labels[c.stage] || c.stage}</span></div><p>${escapeHtml(c.description)}</p><small class="muted">Phân loại: ${escapeHtml(c.type)} · mức ${c.severity}/3</small><br><small class="muted">${c.lat.toFixed(4)}, ${c.lon.toFixed(4)}</small>${
             c.stage === "pending"
               ? `<div class="caseactions"><select class="field" id="amb-${c.id}">${state.ambs
                   .filter((a) => a.status === "free")
@@ -218,7 +266,7 @@ function renderAdmin() {
                   )
                   .join(
                     "",
-                  )}</select><select class="field" id="hosp-${c.id}">${state.hosps.map((h) => `<option value="${h.id}">${h.name}</option>`).join("")}</select><button class="primary" onclick="assignCase(${c.id})">Phân công (demo)</button></div>`
+                  )}</select><select class="field" id="hosp-${c.id}">${state.hosps.map((h) => `<option value="${h.id}">${h.name}</option>`                  ).join("")}</select><button class="primary" onclick="assignCase(${c.id})">Phân công (demo)</button><button class="secondary" onclick="smartAssignCase(${c.id})">Tự động đề xuất</button></div>`
               : ""
           }<small class="muted">${c.ambulance_id ? "Xe " + c.ambulance_id + " · ETA mô phỏng " + c.eta + " phút" : ""}</small></article>`,
       )
@@ -235,6 +283,18 @@ async function assignCase(id) {
     await post(
       `/api/cases/${id}/dispatch`,
       { ambulance_id: a, hospital_id: Number(h) },
+      "dispatcher",
+    );
+    await refresh();
+  } catch (e) {
+    alert(e.message);
+  }
+}
+async function smartAssignCase(id) {
+  try {
+    await post(
+      `/api/cases/${id}/dispatch`,
+      { ambulance_id: null, hospital_id: null },
       "dispatcher",
     );
     await refresh();
@@ -271,7 +331,13 @@ function renderDriver() {
 }
 async function changeStatus(id, stage) {
   try {
-    await post(`/api/cases/${id}/status`, { stage }, "driver");
+    const c = state.cases.find((x) => x.id === id);
+    await post(
+      `/api/cases/${id}/status`,
+      { stage },
+      "driver",
+      c?.ambulance_id,
+    );
     await refresh();
   } catch (e) {
     alert(e.message);

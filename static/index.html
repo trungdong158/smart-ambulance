@@ -9,7 +9,7 @@
       rel="stylesheet"
       href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
     />
-    <link rel="stylesheet" href="main.css" />
+    <link rel="stylesheet" href="main.css?v=4" />
   </head>
   <body>
     <header class="top">
@@ -41,11 +41,8 @@
         <nav class="modebar">
           <button id="citizenTab" class="active" onclick="showMode('citizen')">
             Người cần hỗ trợ</button
-          ><button id="adminTab" onclick="showMode('admin')">
-            Điều phối demo</button
-          ><button id="driverTab" onclick="showMode('driver')">
-            Tài xế demo
-          </button>
+          ><button id="adminTab" onclick="showMode('admin')">Điều phối</button
+          ><button id="driverTab" onclick="showMode('driver')">Tài xế</button>
         </nav>
         <div id="citizen">
           <div class="callout">
@@ -90,6 +87,13 @@
           <div id="trackBox" class="result hidden"></div>
         </div>
         <div id="admin" class="hidden">
+          <form id="adminLogin" class="staff-login" onsubmit="loginStaff(event,'dispatcher','admin')">
+            <strong>Đăng nhập điều phối</strong>
+            <input id="adminPassword" class="field" type="password" autocomplete="current-password" placeholder="Mật khẩu điều phối demo" />
+            <button class="primary" type="submit">Vào điều phối</button>
+            <small class="muted">Tài khoản demo: mật khẩu được bàn giao trong README.</small>
+          </form>
+          <div id="adminWorkspace" class="hidden">
           <div class="callout">
             <b>Chế độ trình diễn:</b> Khu vực điều phối yêu cầu mật khẩu demo.
             Xe và cơ sở là dữ liệu mẫu; chưa kết nối đơn vị vận hành thực tế.
@@ -99,8 +103,16 @@
             <div id="adminMap" style="height: 260px; border-radius: 13px"></div>
           </div>
           <div class="adminlist" id="caseList"></div>
+          </div>
         </div>
         <div id="driver" class="hidden">
+          <form id="driverLogin" class="staff-login" onsubmit="loginStaff(event,'driver','driver')">
+            <strong>Đăng nhập tài xế</strong>
+            <input id="driverPassword" class="field" type="password" autocomplete="current-password" placeholder="Mật khẩu tài xế demo" />
+            <button class="primary" type="submit">Vào khu tài xế</button>
+            <small class="muted">Tài khoản demo: mật khẩu được bàn giao trong README.</small>
+          </form>
+          <div id="driverWorkspace" class="hidden">
           <div class="callout">
             Khu vực tài xế dùng mật khẩu demo. Đây chưa phải tài khoản nhân viên
             thật và chưa có GPS xe thật.
@@ -114,6 +126,7 @@
             ></select>
           </div>
           <div id="driverInfo" class="casecard">Chưa có nhiệm vụ.</div>
+          </div>
         </div>
       </section>
     </main>
@@ -122,6 +135,6 @@
       liệu phương tiện/cơ sở hiện là dữ liệu mẫu.
     </footer>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="main.js"></script>
+    <script src="main.js?v=4"></script>
   </body>
 </html>

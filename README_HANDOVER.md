@@ -1,4 +1,4 @@
-# Biên bản bàn giao – SMART AMBULANCE 2.1.0
+# Bien ban ban giao - SMART AMBULANCE 3.0.0
 
 ## Thành phần đã kiểm tra
 - Trang web công khai và API hoạt động trên máy phát triển.
@@ -8,6 +8,9 @@
 - Luồng trạng thái có kiểm tra chuyển bước.
 - Xe và sức chứa mẫu được giải phóng khi nhiệm vụ hoàn tất/hủy; trạng thái nhiệm vụ đang chạy được khôi phục từ SQLite khi khởi động lại.
 - Giao diện vẫn tiếp nhận yêu cầu nếu thư viện bản đồ không tải được; tuy nhiên cần Internet để có bản đồ nền và Leaflet.
+- Yêu cầu mới được phân loại sơ bộ từ mô tả bằng bộ từ khóa; kết quả chỉ hỗ trợ điều phối demo và không thay thế đánh giá y tế.
+- Điều phối có thể chọn xe/cơ sở thủ công hoặc dùng đề xuất tự động theo xe rảnh và chuyên khoa/cơ sở có giường mẫu.
+- Cập nhật trạng thái tài xế xác thực xe được gán và chỉ cho phép chuỗi chuyển trạng thái hợp lệ.
 
 ## Kết quả kiểm thử tự động trong môi trường đóng gói
 - Biên dịch cú pháp Python: đạt.
